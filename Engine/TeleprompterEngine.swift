@@ -9,15 +9,15 @@ import AVFoundation
 // MARK: - Extensions
 extension Defaults.Keys {
     static let scriptText = Key<String>("scriptText", default: "Welcome to the Teleprompter.\n\nYour text will scroll here continuously.")
-    static let speed = Key<Double>("speed", default: 5.0)
-    static let fontSize = Key<CGFloat>("fontSize", default: 32.0)
+    static let speed = Key<Double>("speed", default: 1.5)
+    static let fontSize = Key<CGFloat>("fontSize", default: 22.0)
     static let isFloatingMode = Key<Bool>("isFloatingMode", default: false)
     static let isVoiceActivated = Key<Bool>("isVoiceActivated", default: false)
     static let textColorHex = Key<String>("textColorHex", default: "#FFFFFF")
     
     static let panelWidth = Key<CGFloat>("panelWidth", default: 400.0)
     static let panelHeight = Key<CGFloat>("panelHeight", default: 140.0)
-    static let fontName = Key<String>("fontName", default: "System Monospaced")
+    static let fontName = Key<String>("fontName", default: "Courier New")
 }
 
 extension KeyboardShortcuts.Name {
@@ -48,10 +48,21 @@ final class TeleprompterEngine {
     }
     
     var isRunning: Bool = false {
-        didSet {
-            displayLink?.isPaused = !isRunning
-            if isRunning && displayLink == nil { setupDisplayLink() }
+            didSet {
+                if isRunning {
+                    // Always recreate the display link to reset the internal clock
+                    setupDisplayLink()
+                } else {
+                    // Destroy the link when paused to prevent timestamp jumping
+                    displayLink?.invalidate()
+                    displayLink = nil
+                }
+            }
         }
+        
+    // Simply reset the offset. It will keep playing if it was already playing!
+    func resetScroll() {
+        scrollOffset = 0
     }
     
     var scrollOffset: CGFloat = 0
@@ -102,16 +113,15 @@ final class TeleprompterEngine {
     
     // 🛠️ NEW: Reset to defaults logic
     func resetToDefaults() {
-        speed = 5.0
-        fontSize = 32.0
+        speed = 1.5
+        fontSize = 22.0
         panelWidth = 400.0
         panelHeight = 140.0
-        fontName = "System Monospaced"
+        fontName = "Courier New"
         textColor = .white
         isFloatingMode = false
     }
     
-    func resetScroll() { scrollOffset = 0; isRunning = false }
     func togglePlayPause() { if countdown > 0 { countdown = 0 }; isRunning.toggle() }
     func skipBackward() { scrollOffset = max(0, scrollOffset - pointsPerSecond() * 10.0) }
     func skipForward() { scrollOffset += pointsPerSecond() * 10.0 }

@@ -88,40 +88,63 @@ struct SettingsPanelView: View {
             Divider()
             
             // Actions
-            Group {
-                Button(engine.isPanelVisible ? "Stop Prompter" : "Start Prompter") {
-                    if engine.isPanelVisible { engine.isPanelVisible = false }
-                    else { engine.resetScroll(); engine.isPanelVisible = true }
-                }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.regular)
-                .frame(maxWidth: .infinity)
-                
-                Button("Open Script Editor (⌘⇧E)") {
-                    EditorWindowController.shared.show(with: engine)
-                }
-                .buttonStyle(.plain)
-                .font(.caption)
-                .frame(maxWidth: .infinity)
-                .padding(.top, 4)
-                
-                // 🛠️ NEW: Reset to Defaults Button
-                Button("Reset to Defaults") {
-                    engine.resetToDefaults()
-                }
-                .buttonStyle(.plain)
-                .font(.caption)
-                .frame(maxWidth: .infinity)
-                .padding(.top, 2)
-                
-                Button("Quit") {
-                    NSApplication.shared.terminate(nil)
-                }
-                .buttonStyle(.plain)
-                .foregroundColor(.red)
-                .font(.caption)
-                .frame(maxWidth: .infinity)
-                .padding(.top, 2)
+                        Group {
+                            // Playback Controls HStack
+                            HStack(spacing: 8) {
+                                Button(action: {
+                                    if engine.countdown > 0 { engine.countdown = 0 }
+                                    engine.isRunning.toggle()
+                                }) {
+                                    Image(systemName: engine.isRunning ? "pause.fill" : "play.fill")
+                                        .frame(maxWidth: .infinity)
+                                }
+                                .buttonStyle(.bordered)
+                                .controlSize(.regular)
+                                
+                                Button(action: {
+                                    engine.resetScroll()
+                                }) {
+                                    Image(systemName: "backward.end.fill")
+                                        .frame(maxWidth: .infinity)
+                                }
+                                .buttonStyle(.bordered)
+                                .controlSize(.regular)
+                            }
+                            .padding(.bottom, 4)
+                            
+                            // Main Toggle Button
+                            Button(engine.isPanelVisible ? "Hide Prompter" : "Show Prompter") {
+                                if engine.isPanelVisible { engine.isPanelVisible = false }
+                                else { engine.resetScroll(); engine.isPanelVisible = true }
+                            }
+                            .buttonStyle(.borderedProminent)
+                            .controlSize(.regular)
+                            .frame(maxWidth: .infinity)
+                            
+                            Button("Open Script Editor (⌘⇧E)") {
+                                EditorWindowController.shared.show(with: engine)
+                            }
+                            .buttonStyle(.plain)
+                            .font(.caption)
+                            .frame(maxWidth: .infinity)
+                            .padding(.top, 4)
+                            
+                            Button("Reset to Defaults") {
+                                engine.resetToDefaults()
+                            }
+                            .buttonStyle(.plain)
+                            .font(.caption)
+                            .frame(maxWidth: .infinity)
+                            .padding(.top, 2)
+                            
+                            Button("Quit") {
+                                NSApplication.shared.terminate(nil)
+                            }
+                            .buttonStyle(.plain)
+                            .foregroundColor(.red)
+                            .font(.caption)
+                            .frame(maxWidth: .infinity)
+                            .padding(.top, 2)
             }
         }
         .padding()

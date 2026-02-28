@@ -6,13 +6,14 @@ struct ScrollingTextView: View {
     var body: some View {
         GeometryReader { geometry in
             Text(engine.scriptText)
-                // 🛠️ Dynamically loads the user's chosen font
                 .font(engine.getAppFont(size: engine.fontSize))
                 .foregroundColor(engine.textColor)
                 .multilineTextAlignment(.center)
-                .frame(width: geometry.size.width, alignment: .top)
+                .frame(width: geometry.size.width - 8, alignment: .top)
                 .fixedSize(horizontal: false, vertical: true)
+                // Reverted back to the standard center starting position
                 .offset(y: (geometry.size.height / 2) - engine.scrollOffset)
+                .padding(.horizontal, 4)
         }
         .mask(
             LinearGradient(
